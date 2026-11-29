@@ -28,12 +28,12 @@
 </style>
 </head>
 <body>
-<div id="splash"><img src="logo.png" alt="BKGK"><div class="dots"><i></i><i></i><i></i></div></div>
+<div id="splash"><img src="logo.png" alt="BKGK"><div class="dots"><i></i><i></i><i></i></div><a id="alt" href="#" style="display:none;color:#cfd8e6;font:15px system-ui,sans-serif;text-decoration:underline">Lambat? Buka terus dalam pelayar</a></div>
 <div id="off"><div><b>Tiada sambungan internet</b><br>Sila sambung ke internet dan cuba semula.<br><button onclick="location.reload()">Cuba semula</button></div></div>
 <iframe id="app" title="Resit BKGK" allow="clipboard-write"></iframe>
 <script>
   // ===== TAMPAL PAUTAN WEB APP (berakhir dengan /exec) DI ANTARA TANDA PETIK =====
-  const WEB_APP_URL = 'TAMPAL_PAUTAN_WEB_APP_DI_SINI';
+  const WEB_APP_URL = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbzYMuAyT7b8IeGZA-agWEOMixU79a7GHd7KWHeHB_xTxcv4dqB52jI-zNwLM-LLV6I6/exec';
   // ================================================================================
 
   const f = document.getElementById('app');
@@ -41,7 +41,9 @@
   if (!navigator.onLine) document.getElementById('off').style.display = 'flex';
   f.src = WEB_APP_URL + (r ? '?r=' + encodeURIComponent(r) : '');
   f.addEventListener('load', () => setTimeout(() => document.getElementById('splash').classList.add('hide'), 600));
-  setTimeout(() => document.getElementById('splash').classList.add('hide'), 8000);
+  const alt = document.getElementById('alt'); alt.href = f.src;
+  setTimeout(() => { alt.style.display = 'block'; }, 6000);
+  setTimeout(() => document.getElementById('splash').classList.add('hide'), 10000);
   window.addEventListener('offline', () => document.getElementById('off').style.display = 'flex');
   window.addEventListener('online', () => location.reload());
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
