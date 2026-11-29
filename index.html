@@ -2,51 +2,170 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
+<title>BKGK</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Resit BKGK</title>
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Resit BKGK - Badan Kebajikan Guru dan Kakitangan SK Seksyen 7 Shah Alam">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Resit BKGK">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BKGK">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html,body{margin:0;height:100%;background:#000;overflow:hidden}
-  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
-  iframe{display:block;width:100%;height:100%;border:0;background:#000}
-  #splash{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;z-index:2;transition:opacity .5s}
-  #splash img{width:min(72vw,380px);height:auto}
-  #splash.hide{opacity:0;pointer-events:none}
-  .dots{display:flex;gap:8px}
-  .dots i{width:10px;height:10px;border-radius:50%;background:#f3a623;animation:b 1s infinite alternate}
-  .dots i:nth-child(2){animation-delay:.2s;background:#e22d3a}.dots i:nth-child(3){animation-delay:.4s;background:#fff}
-  @keyframes b{to{transform:translateY(-10px);opacity:.4}}
-  #off{position:fixed;inset:0;background:#000;color:#fff;font:16px/1.5 system-ui,sans-serif;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:3}
-  #off button{margin-top:16px;font:inherit;font-weight:700;padding:12px 24px;border-radius:10px;border:0;background:#e4572e;color:#fff}
+  :root { --navy: #000000; --gold: #f2a51e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+
+  /* Portal: penuh seluruh kawasan app. Ruang jam (atas) dan garis home (bawah)
+     sudah dijaga oleh portal sendiri, jadi bingkai ini tidak tambah ruang lagi. */
+  #portal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+
+  /* Skrin pembuka */
+  #splash { position: fixed; inset: 0; z-index: 10; background: var(--navy); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 24px; text-align: center; transition: opacity .45s ease; }
+  #splash.hilang { opacity: 0; pointer-events: none; }
+  #splash img { width: 80vw; max-width: 360px; animation: denyut 2.2s ease-in-out infinite; }
+  @keyframes denyut { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  #splash h1 { margin: 6px 0 0; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
+  #splash p { margin: 0; font-size: 13px; color: #bdbdbd; }
+  .bar { width: 150px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; margin-top: 8px; }
+  .bar span { display: block; width: 40%; height: 100%; border-radius: 4px; background: var(--gold); animation: gerak 1.3s ease-in-out infinite; }
+  @keyframes gerak { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+  /* Mesej lambat / tiada internet */
+  #mesej { display: none; flex-direction: column; align-items: center; gap: 12px; max-width: 300px; }
+  #mesej.ada { display: flex; }
+  #mesej b { font-size: 16px; }
+  #mesej span { font-size: 13px; color: #bdbdbd; line-height: 1.5; }
+  .btn { appearance: none; border: 0; border-radius: 10px; padding: 12px 18px; font-size: 15px; font-weight: 600;
+    background: var(--gold); color: #2a1f00; width: 100%; cursor: pointer; text-decoration: none; text-align: center; }
+  .btn.kedua { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font-weight: 500; }
+
+  /* Cadangan pasang (hanya bila dibuka dalam pelayar, bukan sebagai app) */
+  #pasang { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+    display: none; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+    background: var(--navy); color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.3); font-size: 13px; line-height: 1.45; }
+  #pasang.ada { display: flex; }
+  #pasang img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  #pasang .teks { flex: 1; }
+  #pasang .teks b { display: block; font-size: 14px; }
+  #pasang button { flex: none; border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  #btnPasang { background: var(--gold); color: #2a1f00; }
+  #btnTutup { background: transparent; color: #bdbdbd; padding: 8px 6px !important; font-size: 18px !important; }
 </style>
 </head>
 <body>
-<div id="splash"><img src="logo.png" alt="BKGK"><div class="dots"><i></i><i></i><i></i></div><a id="alt" href="#" style="display:none;color:#cfd8e6;font:15px system-ui,sans-serif;text-decoration:underline">Lambat? Buka terus dalam pelayar</a></div>
-<div id="off"><div><b>Tiada sambungan internet</b><br>Sila sambung ke internet dan cuba semula.<br><button onclick="location.reload()">Cuba semula</button></div></div>
-<iframe id="app" title="Resit BKGK" allow="clipboard-write"></iframe>
-<script>
-  // ===== TAMPAL PAUTAN WEB APP (berakhir dengan /exec) DI ANTARA TANDA PETIK =====
-  const WEB_APP_URL = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbzYMuAyT7b8IeGZA-agWEOMixU79a7GHd7KWHeHB_xTxcv4dqB52jI-zNwLM-LLV6I6/exec';
-  // ================================================================================
 
-  const f = document.getElementById('app');
-  const r = new URLSearchParams(location.search).get('r');
-  if (!navigator.onLine) document.getElementById('off').style.display = 'flex';
-  f.src = WEB_APP_URL + (r ? '?r=' + encodeURIComponent(r) : '');
-  f.addEventListener('load', () => setTimeout(() => document.getElementById('splash').classList.add('hide'), 600));
-  const alt = document.getElementById('alt'); alt.href = f.src;
-  setTimeout(() => { alt.style.display = 'block'; }, 6000);
-  setTimeout(() => document.getElementById('splash').classList.add('hide'), 10000);
-  window.addEventListener('offline', () => document.getElementById('off').style.display = 'flex');
-  window.addEventListener('online', () => location.reload());
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+<iframe id="portal" title="Resit BKGK"
+  allow="clipboard-read; clipboard-write; camera; fullscreen"
+  referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<div id="splash">
+  <img src="logo.png" alt="Logo BKGK">
+  <div class="bar" id="bar"><span></span></div>
+  <div id="mesej">
+    <b id="mesejTajuk">Resit BKGK lambat dibuka</b>
+    <span id="mesejTeks">Semak sambungan internet, kemudian cuba lagi.</span>
+    <button class="btn" id="btnCuba">Cuba lagi</button>
+    <a class="btn kedua" id="btnPelayar" target="_blank" rel="noopener">Buka dalam pelayar</a>
+  </div>
+</div>
+
+<div id="pasang">
+  <img src="icon-192.png" alt="">
+  <div class="teks"><b>Pasang BKGK</b><span id="pasangTeks">Simpan di skrin utama telefon macam app.</span></div>
+  <button id="btnPasang">Pasang</button>
+  <button id="btnTutup" aria-label="Tutup">&times;</button>
+</div>
+
+<script>
+  /* ============================================================
+     PAUTAN RESIT BKGK (Apps Script /exec)
+     Kalau pautan berubah, tukar baris di bawah sahaja.
+     ============================================================ */
+  var PORTAL_URL = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbzYMuAyT7b8IeGZA-agWEOMixU79a7GHd7KWHeHB_xTxcv4dqB52jI-zNwLM-LLV6I6/exec';
+
+  var frame = document.getElementById('portal');
+  var splash = document.getElementById('splash');
+  var bar = document.getElementById('bar');
+  var mesej = document.getElementById('mesej');
+  var mula = Date.now(), siap = false, pemasa = null;
+
+  document.getElementById('btnPelayar').href = PORTAL_URL;
+
+  function tunjukMesej(tajuk, teks) {
+    document.getElementById('mesejTajuk').textContent = tajuk;
+    document.getElementById('mesejTeks').textContent = teks;
+    bar.style.display = 'none';
+    mesej.classList.add('ada');
+  }
+
+  function muat() {
+    siap = false; mula = Date.now();
+    mesej.classList.remove('ada'); bar.style.display = '';
+    splash.classList.remove('hilang');
+    if (!navigator.onLine) {
+      tunjukMesej('Tiada sambungan internet', 'Resit BKGK perlukan internet. Hidupkan data atau Wi-Fi, kemudian tekan Cuba lagi.');
+      return;
+    }
+    clearTimeout(pemasa);
+    pemasa = setTimeout(function () {
+      if (!siap) tunjukMesej('Resit BKGK lambat dibuka', 'Internet mungkin perlahan. Tunggu sebentar, atau tekan Cuba lagi.');
+    }, 25000);
+    frame.src = PORTAL_URL + (PORTAL_URL.indexOf('?') < 0 ? '?' : '&') + 'app=1';
+  }
+
+  frame.addEventListener('load', function () {
+    if (!frame.src) return;
+    siap = true; clearTimeout(pemasa);
+    // beri masa sedikit supaya isi portal sempat dilukis sebelum skrin pembuka hilang
+    var tunggu = Math.max(700, 1400 - (Date.now() - mula));
+    setTimeout(function () { splash.classList.add('hilang'); }, tunggu);
+  });
+
+  document.getElementById('btnCuba').addEventListener('click', muat);
+  window.addEventListener('online', function () { if (!siap) muat(); });
+
+  muat();
+
+  /* ---------- Cadangan pasang sebagai app ---------- */
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var kotak = document.getElementById('pasang');
+  var btnPasang = document.getElementById('btnPasang');
+  var tangguh = null;
+  function sudahTutup() { try { return localStorage.getItem('pasangTutup') === '1'; } catch (e) { return false; } }
+
+  if (!standalone && !sudahTutup()) {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); tangguh = e;
+      kotak.classList.add('ada');
+    });
+    if (ios) {
+      document.getElementById('pasangTeks').innerHTML = 'Tekan butang <b style="display:inline">Share</b> di Safari, kemudian <b style="display:inline">Add to Home Screen</b>.';
+      btnPasang.style.display = 'none';
+      setTimeout(function () { kotak.classList.add('ada'); }, 2500);
+    }
+  }
+  btnPasang.addEventListener('click', function () {
+    if (!tangguh) return;
+    tangguh.prompt();
+    tangguh.userChoice.then(function () { tangguh = null; kotak.classList.remove('ada'); });
+  });
+  document.getElementById('btnTutup').addEventListener('click', function () {
+    kotak.classList.remove('ada');
+    try { localStorage.setItem('pasangTutup', '1'); } catch (e) {}
+  });
+  window.addEventListener('appinstalled', function () { kotak.classList.remove('ada'); });
+
+  /* ---------- Service worker (syarat app boleh dipasang) ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 </script>
 </body>
 </html>
